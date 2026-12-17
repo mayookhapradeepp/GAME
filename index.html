@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sweet Match Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <!-- Sweet Fantasy Animated Backdrop -->
+  <div class="fantasy-bg" aria-hidden="true">
+    <div class="sky-glow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="candy-hills"></div>
+    <div class="lollipop-deco lolli-left"></div>
+    <div class="lollipop-deco lolli-right"></div>
+    <div class="sparkle-layer"></div>
+  </div>
+
+  <!-- ================= LEVEL SELECTION MAP VIEW ================= -->
+  <main id="mapView" class="view map-view">
+    <header class="map-topbar">
+      <div class="brand-lockup">
+        <div class="brand-emblem">🍬</div>
+        <div>
+          <h1 class="brand-title">Sweet Match Adventure</h1>
+          <p class="brand-subtitle">Swap, Match &amp; Crush across 24 Sweet Fantasy Levels!</p>
+        </div>
+      </div>
+
+      <div class="map-actions">
+        <div class="stat-pill star-pill" id="totalStarsBadge">★ 0 / 72</div>
+        <div class="stat-pill level-pill" id="highestLevelBadge">Level 1 / 24</div>
+        <button id="btnHowToPlay" class="btn btn-soft" type="button">How to Play</button>
+        <button id="btnMapSettings" class="btn btn-icon" type="button" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <div class="map-hero-cta">
+      <button id="btnContinuePlay" class="btn btn-candy btn-lg" type="button">Play Level 1</button>
+    </div>
+
+    <section id="levelMapContainer" class="level-map-scroll" aria-label="Level Selection Map"></section>
+  </main>
+
+  <!-- ================= GAMEPLAY VIEW ================= -->
+  <main id="gameView" class="view game-view hidden">
+    <header class="game-hud">
+      <div class="hud-row hud-top">
+        <div class="hud-level-badge">
+          <span id="hudLevelNum" class="hud-lv-num">Lv. 1</span>
+          <span id="hudLevelTitle" class="hud-lv-title">Sweet Beginnings</span>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btnRestartHud" class="btn btn-icon" type="button" title="Restart Level" aria-label="Restart Level">🔄</button>
+          <button id="btnPause" class="btn btn-icon" type="button" title="Pause &amp; Settings" aria-label="Pause and Settings">⏸️</button>
+        </div>
+      </div>
+
+      <div class="hud-row hud-stats">
+        <div class="moves-card">
+          <span class="moves-label">MOVES</span>
+          <span id="hudMoves" class="moves-value">18</span>
+        </div>
+
+        <div class="score-progress-card">
+          <div class="score-numbers">
+            <div>
+              <span class="score-caption">SCORE</span>
+              <strong id="hudScore" class="score-val">0</strong>
+            </div>
+            <div class="target-align">
+              <span class="score-caption">TARGET</span>
+              <strong id="hudTargetScore" class="target-val">1,200</strong>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="hudProgressFill" class="progress-fill"></div>
+            <span id="starMarker1" class="star-marker" title="1 Star">★</span>
+            <span id="starMarker2" class="star-marker" title="2 Stars">★</span>
+            <span id="starMarker3" class="star-marker" title="3 Stars">★</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="hudObjectives" class="hud-objectives" aria-label="Level Objectives"></div>
+    </header>
+
+    <section id="boardStage" class="board-stage">
+      <div class="board-frame">
+        <canvas id="boardCanvas" aria-label="8 by 8 Match 3 Candy Grid"></canvas>
+        <div id="boardToast" class="board-toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="booster-dock-wrap">
+      <div id="boosterHintBanner" class="booster-hint-banner hidden">
+        <span>Tap a tile to use booster!</span>
+        <button id="btnCancelBooster" class="btn btn-xs btn-soft" type="button">Cancel</button>
+      </div>
+
+      <div class="booster-dock" aria-label="Power-ups and Boosters">
+        <button id="boosterHammer" class="booster-btn" type="button" title="Lollipop Hammer: Smash any candy or frosting">
+          <span class="booster-icon">🍭</span>
+          <span class="booster-name">Smash</span>
+          <span id="countHammer" class="booster-count">3</span>
+        </button>
+
+        <button id="boosterCross" class="booster-btn" type="button" title="Cross Blast: Clear an entire row and column">
+          <span class="booster-icon">🚀</span>
+          <span class="booster-name">Cross</span>
+          <span id="countCross" class="booster-count">2</span>
+        </button>
+
+        <button id="boosterSplash" class="booster-btn" type="button" title="Color Splash: Clear all candies of one color">
+          <span class="booster-icon">🌈</span>
+          <span class="booster-name">Splash</span>
+          <span id="countSplash" class="booster-count">2</span>
+        </button>
+
+        <button id="boosterShuffle" class="booster-btn" type="button" title="Sugar Shuffle: Rearrange all candies">
+          <span class="booster-icon">🔀</span>
+          <span class="booster-name">Shuffle</span>
+          <span id="countShuffle" class="booster-count">3</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ================= LEVEL PREVIEW MODAL ================= -->
+  <div id="levelPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card candy-modal">
+      <button id="btnClosePreview" class="modal-close" type="button" aria-label="Close">✕</button>
+      <div id="previewLevelTag" class="modal-tag">Level 1</div>
+      <h2 id="previewTitle" class="modal-title">Sweet Beginnings</h2>
+      <p id="previewDesc" class="modal-desc"></p>
+
+      <div class="preview-meta-row">
+        <span id="previewMoves" class="meta-pill">18 Moves</span>
+        <span id="previewTarget" class="meta-pill">1,200 Target</span>
+      </div>
+
+      <div id="previewObjectives" class="preview-objectives"></div>
+      <p id="previewBestScore" class="preview-best"></p>
+
+      <button id="btnStartLevel" class="btn btn-candy btn-lg full-width" type="button">Play Level!</button>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE & SETTINGS MODAL ================= -->
+  <div id="pauseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card candy-modal">
+      <button id="btnCloseSettings" class="modal-close" type="button" aria-label="Close">✕</button>
+      <div class="modal-tag">Options</div>
+      <h2 class="modal-title">Game &amp; Audio Settings</h2>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>🎵 Background Music</span>
+          <input id="toggleMusic" type="checkbox" checked />
+        </label>
+        <div class="slider-row">
+          <span>Music Volume</span>
+          <input id="sliderMusic" type="range" min="0" max="1" step="0.05" value="0.45" />
+        </div>
+
+        <label class="setting-row">
+          <span>🔔 Sound Effects</span>
+          <input id="toggleSfx" type="checkbox" checked />
+        </label>
+        <div class="slider-row">
+          <span>SFX Volume</span>
+          <input id="sliderSfx" type="range" min="0" max="1" step="0.05" value="0.75" />
+        </div>
+      </div>
+
+      <div class="modal-btn-stack">
+        <button id="btnResume" class="btn btn-candy full-width" type="button">Resume Game</button>
+        <button id="btnPauseRestart" class="btn btn-soft full-width" type="button">Restart Level</button>
+        <button id="btnPauseMap" class="btn btn-outline full-width" type="button">Level Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HOW TO PLAY MODAL ================= -->
+  <div id="howToPlayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card candy-modal wide-modal">
+      <button id="btnCloseHowTo" class="modal-close" type="button" aria-label="Close">✕</button>
+      <div class="modal-tag">Sweet Guide</div>
+      <h2 class="modal-title">How to Play</h2>
+      <p class="modal-desc">
+        Drag or tap two adjacent candies to swap them and match <strong>3 or more</strong> of the same kind!
+      </p>
+
+      <div id="candyShowcase" class="candy-showcase"></div>
+
+      <ul class="guide-tips">
+        <li><strong>Special Combos:</strong> Swap two special candies together (like Striped + Wrapped or Color Bomb + Candy) for massive chain reactions!</li>
+        <li><strong>Obstacles:</strong> Match on top of 🍓 Berry Jelly, match next to 🧁 Frosted Icing, and match 🔒 Locked candies to break them free.</li>
+        <li><strong>Boosters:</strong> Use Lollipop Smash, Cross Blast, Color Splash, and Sugar Shuffle anytime without spending a move!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ================= LEVEL COMPLETE / GAME OVER MODAL ================= -->
+  <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card candy-modal result-card">
+      <div id="resultBadge" class="result-badge win">Level Complete!</div>
+      <h2 id="resultTitle" class="modal-title">Sweet Perfection!</h2>
+      <p id="resultSubtitle" class="modal-desc"></p>
+
+      <div id="resultStars" class="result-stars" aria-label="Star Rating">
+        <span class="res-star">★</span>
+        <span class="res-star">★</span>
+        <span class="res-star">★</span>
+      </div>
+
+      <div class="result-score-box">
+        <span>Final Score</span>
+        <strong id="resultScore">0</strong>
+      </div>
+
+      <div id="resultRewardNote" class="reward-note hidden"></div>
+
+      <div class="modal-btn-stack">
+        <button id="btnResultPrimary" class="btn btn-candy btn-lg full-width" type="button">Next Level ➜</button>
+        <div class="modal-btn-pair">
+          <button id="btnResultRetry" class="btn btn-soft" type="button">Replay</button>
+          <button id="btnResultMap" class="btn btn-outline" type="button">Level Map</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
